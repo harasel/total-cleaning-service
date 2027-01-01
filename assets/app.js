@@ -1,0 +1,24 @@
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+addEventListener('scroll',()=>{$('#hdr').classList.toggle('scrolled',scrollY>10);$('#totop').classList.toggle('on',scrollY>600)},{passive:true});
+$('#totop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+const drawer=$('#drawer'),overlay=$('#overlay'),burger=$('#burger');
+function setDrawer(o){drawer.classList.toggle('on',o);overlay.classList.toggle('on',o);burger.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''}
+burger.onclick=()=>setDrawer(true);$('#drawclose').onclick=()=>setDrawer(false);overlay.onclick=()=>setDrawer(false);
+drawer.querySelectorAll('a').forEach(a=>a.onclick=()=>setDrawer(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'){setDrawer(false);$('#lightbox').classList.remove('on')}});
+const words=['home','office','sofa','carpet','marble floor'];let wi=0;const rot=$('#rot');
+if(rot&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{rot.classList.add('swap');setTimeout(()=>{wi=(wi+1)%words.length;rot.textContent=words[wi];rot.classList.remove('swap')},320)},2600);
+$$('.pill').forEach(p=>p.onclick=()=>{$$('.pill').forEach(x=>x.classList.remove('on'));p.classList.add('on');const im=$('#heroimg');im.style.opacity=0;setTimeout(()=>{im.src=p.dataset.img;im.onload=()=>im.style.opacity=1;setTimeout(()=>im.style.opacity=1,350)},220)});
+$$('[data-quote]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const d=new FormData(f);
+const msg=`Hello Total Cleaning Service BD, I want a free quote.%0AService: ${encodeURIComponent(d.get('service'))}%0AArea: ${encodeURIComponent(d.get('area'))}%0APreferred date: ${encodeURIComponent(d.get('date')||'Flexible')}`;
+open('https://wa.me/8801719238861?text='+msg,'_blank')});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+$$('.reveal').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const end=+e.target.dataset.count,t0=performance.now();
+const tick=t=>{const p=Math.min((t-t0)/1400,1);e.target.textContent=Math.round(end*p).toLocaleString('en-US');if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),{threshold:.5});
+$$('[data-count]').forEach(el=>cio.observe(el));
+$$('.faq button').forEach(b=>b.onclick=()=>{const f=b.parentElement,o=f.classList.contains('open');$$('.faq').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false');x.querySelector('span').textContent='+'});
+if(!o){f.classList.add('open');b.setAttribute('aria-expanded','true');b.querySelector('span').textContent='−'}});
+const lb=$('#lightbox');
+$$('.gal').forEach(g=>g.onclick=()=>{$('#lbimg').src=g.dataset.full;$('#lbcap').textContent=g.dataset.cap;lb.classList.add('on')});
+$('#lbclose').onclick=()=>lb.classList.remove('on');lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
