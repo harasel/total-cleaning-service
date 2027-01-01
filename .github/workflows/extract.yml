@@ -1,0 +1,31 @@
+name: Extract website
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip to repository root
+        run: |
+          set -e
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "No zip found"; exit 1; fi
+          mkdir -p /tmp/site
+          for z in "${zips[@]}"; do unzip -o "$z" -d /tmp/site; rm "$z"; done
+          if [ -f /tmp/site/index.html ]; then src=/tmp/site; else idx=$(find /tmp/site -maxdepth 3 -name index.html | head -n 1); if [ -n "$idx" ]; then src=$(dirname "$idx"); else src=/tmp/site; fi; fi
+          echo "Site root: $src"
+          cp -a "$src"/. .
+          rm -rf __MACOSX
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Extract website files"
+          git push
